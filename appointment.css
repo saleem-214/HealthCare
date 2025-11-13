@@ -1,0 +1,452 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    margin:10px  40px;
+    padding: 20px;
+    background: white;
+    font-size: medium;
+    font-family: Verdana, Tahoma, sans-serif;
+
+}
+
+header {
+    /*background: rgb(245, 245, 235);*/
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-radius: 12px;
+    padding: 15px 30px;
+    flex-wrap: wrap;
+    gap: 15px;
+    box-shadow: 0px 2px 5px rgb(74, 98, 98);
+    background: white;
+    position: relative;
+}
+
+.profile img {
+    height: 50px;
+    width: 50px;
+    border-radius: 50%;
+    object-fit: cover;
+    background-color: rgb(34, 34, 201);
+}
+
+header h1 {
+    margin: 10px 20px;
+   
+    flex: 1;
+}
+
+header ul {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+header ul li {
+    list-style: none;
+}
+
+header ul li a {
+    text-decoration: none;
+     color: #000;
+}
+
+main {
+    background: rgb(244, 247, 247);
+    margin-top: 40px;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0px 2px 2px rgb(74, 98, 98);
+}
+
+main h2 {
+    margin-bottom: 20px;
+
+}
+
+.upcoming {
+    max-height: 250px;
+    /* Enough to show 2 cards at ~100px each */
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-right: 10px;
+    /* Prevent scrollbar from overlapping content */
+    scroll-behavior: smooth;
+    background: rgb(226, 225, 225);
+    border-radius: 12px;
+    margin-bottom: 20px;
+    padding:10px;
+}
+
+/* Optional: style the scrollbar (for webkit-based browsers) */
+.upcoming::-webkit-scrollbar {
+    width: 8px;
+}
+
+.upcoming::-webkit-scrollbar-thumb {
+    background: #ccc;
+    border-radius: 10px;
+}
+
+
+
+/* Optional: style the scrollbar (for webkit-based browsers) */
+.past::-webkit-scrollbar {
+    width: 8px;
+}
+
+.past::-webkit-scrollbar-thumb {
+    background: #ccc;
+    border-radius: 10px;
+}
+
+.container {
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    height: 100px;
+    flex-wrap: wrap;
+    margin: 10px 60px;
+    box-shadow: 0px 5px 10px rgb(127, 130, 130);
+}
+
+.dDetails {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    gap: 10px;
+}
+
+.dprofile img {
+    border-radius: 12px;
+    height: 60px;
+    width: 60px;
+    object-fit: cover;
+}
+
+
+
+
+
+
+
+.container-link {
+    text-decoration: none;
+    color: rgb(192, 140, 62);
+    display: block;
+    width: 30%;
+    height: auto;
+    margin: 30px auto;
+    background: rgb(7, 7, 44);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+}
+
+
+.doctor-search {
+    text-align: center;
+    margin: 20px;
+}
+
+.doctor-search input {
+    width: 80%;
+    max-width: 400px;
+    padding: 10px 15px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 1rem;
+    background: rgb(220, 219, 219);
+    color: antiquewhite;
+}
+
+
+
+/* doctor selection container*/
+.doctorlist {
+    display: flex;
+    gap: 40px;
+    overflow-x: auto;
+    padding: 20px;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scroll-behavior: smooth;
+}
+
+.doctorlist::-webkit-scrollbar {
+    height: 8px;
+}
+
+.doctorlist::-webkit-scrollbar-thumb {
+    background: #ccc;
+    border-radius: 10px;
+}
+
+.doctorsContainer {
+    display: flex;
+    flex-direction: column;
+    background: white;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    padding: 20px;
+    gap: 15px;
+    width: 250px;
+    box-shadow: 0px 5px 10px rgb(74, 98, 98);
+}
+
+.doctorPicture {
+    background: rgb(220, 219, 219);
+    border-radius: 12px;
+    height: 150px;
+    padding: 10px;
+    text-align: center;
+}
+
+.doctorPicture img {
+    border-radius: 15px;
+    object-fit: cover;
+    height: 140px;
+    width: 150px;
+}
+
+.doctorlist a {
+    text-decoration: none;
+    color: black;
+}
+
+.doctorsContainer:hover {
+    transform: scale(1.03);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.rating {
+    text-align: center;
+    font-size: 1.2rem;
+}
+
+.rating span {
+    color: gold;
+}
+
+
+
+
+/*appointment Modal backdrop */
+.modal {
+    display: none;
+    /* Hidden by default */
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(80, 79, 79, 0.002);
+    /* semi-transparent black */
+}
+
+/* Modal content box */
+.modal-content {
+    background-color: rgb(203, 219, 225);
+    margin: 10% auto;
+    /* Center it */
+    padding: 20px;
+    border: transparent;
+    border-radius: 8px;
+    width: 90%;
+    max-width: 500px;
+    box-shadow: 0 5px 15px rgba(59, 58, 58, 0.97);
+    position: relative;
+}
+
+/* Close button */
+.close {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.close:hover,
+.close:focus {
+    color: #000;
+    text-decoration: none;
+}
+
+#appointmentDetails {
+    margin: auto 50px;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    /*background: rgb(248, 238, 225);*/
+    padding: 5px;
+}
+
+.container2 {
+    border: 2px solid transparent;
+    border-radius: 12px;
+    background: rgb(248, 244, 240);
+    margin: 20px 0;
+    box-shadow: 0 4px 8px 2px rgb(72, 72, 72);
+
+}
+
+/* Section headings inside modal */
+#appointmentDetails h3 {
+    /*margin-top: 15px;*/
+    font-size: 20px;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 5px;
+    background: #3d3d54;
+    border: 2px solid transparent;
+    border-radius: 12px 12px 0 0;
+    padding: 4px;
+    text-align: center;
+    color: #f7f5df;
+}
+
+#appointmentDetails h2 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #175393;
+}
+
+/* General text inside modal */
+#appointmentDetails p {
+    margin: 4px 0;
+    font-size: 16px;
+    padding: 4px;
+}
+
+/* Divider line (if you prefer to use <div class="section-line"> instead of <hr>) */
+.section-line {
+    border-bottom: 1px solid #ddd;
+    margin: 10px 0;
+}
+
+/* Action buttons inside modal */
+#appointmentDetails button {
+    background-color: #007bff;
+    border: none;
+    color: white;
+    padding: 8px 16px;
+    margin: 5px 5px 0 0;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+#appointmentDetails button:hover {
+    background-color: #0056b3;
+}
+
+
+#rescheduleModal {
+    display: none;
+    /* Hidden by default */
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(80, 79, 79, 0.002);
+}
+
+/* Optional: Close button style inside the modal */
+#rescheduleModal .close {
+    float: right;
+    font-size: 24px;
+    font-weight: bold;
+    color: #aaa;
+    cursor: pointer;
+}
+
+#rescheduleModal .close:hover {
+    color: black;
+}
+
+.box {
+    display: flex;
+}
+
+
+
+
+@media screen and (max-width: 768px) {
+    header {
+        flex-direction: row;
+        align-items: flex-start;
+        padding: 20px;
+        gap: 10px;
+        align-items: center;
+    }
+
+    header h1 {
+        margin: 10px 0;
+    }
+
+    header ul {
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    body {
+        margin: 5px;
+        padding: 0%;
+        background: rgb(203, 219, 225);
+    }
+    .upcoming {
+        gap: 2px;
+    }
+
+    .container {
+        margin: 10px 10px;
+        font-size: medium;
+        font-weight: normal;
+    }
+
+    .dDetails {
+        flex-direction: row;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .dprofile img {
+        height: 50px;
+        width: 50px;
+    }
+
+    .container-link {
+        width: 80%;
+    }
+
+    .doctorlist {
+        flex-direction: row;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .doctorsContainer {
+        width: 200px;
+        max-width: 400px;
+    }
+
+    .doctorPicture img {
+        width: 100%;
+        height: auto;
+    }
+}

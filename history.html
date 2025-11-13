@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>History of Appointments</title>
+  <link rel="stylesheet" href="history.css" />
+  <link rel="stylesheet" href="profile-modal.css">
+  <style>
+    .container {
+      cursor: pointer;
+    }
+
+    .profile {
+      cursor: pointer;
+    }
+
+    /*#appointmentModal {
+      position: fixed;
+      z-index: 3000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.4);
+      display: none;
+      overflow: auto;
+    }
+
+    .modal-content {
+      background: #fff;
+      margin: 10% auto;
+      padding: 20px;
+      border-radius: 10px;
+      width: 90%;
+      max-width: 500px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    }*/
+
+    .close {
+      float: right;
+      font-size: 28px;
+      font-weight: bold;
+      color: #aaa;
+      cursor: pointer;
+    }
+
+    .close:hover {
+      color: black;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="profile" id="profile">
+      <img src="pr.jpg" alt="profile" />
+    </div>
+    <h1>My Appointments</h1>
+    <nav>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="appointment-view">
+      <div class="toggle-buttons">
+        <button id="showUpcoming" class="active">Upcoming</button>
+        <button id="showPast">Past</button>
+      </div>
+
+      <div id="upcomingSection" class="appointment-section">
+        <h2>Upcoming Appointments</h2>
+        <section class="upcoming" id="upcomingAppointments"></section>
+      </div>
+
+      <div id="pastSection" class="appointment-section" style="display: none;">
+        <h2>Past Appointments</h2>
+        <section class="past" id="pastAppointments"></section>
+      </div>
+    </section>
+  </main>
+
+  <div id="profileModal" class="pmodal">
+    <div class="pmodal-content">
+      <span class="pclose" id="pcloseModal">&times;</span>
+      <div id="profileInfo"></div>
+    </div>
+  </div>
+
+  <div id="appointmentModal">
+    <div class="modal-content">
+      <span class="close" id="closeAppointmentModal">&times;</span>
+      <div id="appointmentDetails"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
+    import { getFirestore, collection, query, where, getDocs, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore.js";
+    import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCemLhDUq0aiijZa0zmM3cIlMrTcqwDXHE",
+      authDomain: "healthcare-web-57197.firebaseapp.com",
+      projectId: "healthcare-web-57197",
+      storageBucket: "healthcare-web-57197.appspot.com",
+      messagingSenderId: "26103932920",
+      appId: "1:26103932920:web:781b66dba00040bdcf180d"
+    };
+
+    const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    let upcomingLoaded = false;
+    let pastLoaded = false;
+
+    const appointmentModal = document.getElementById("appointmentModal");
+    const detailsContainer = document.getElementById("appointmentDetails");
+
+    document.getElementById("closeAppointmentModal").onclick = () => {
+      appointmentModal.style.display = "none";
+    };
+
+    async function loadAppointments(status, containerId) {
+      const user = auth.currentUser;
+      if (!user) return;
+
+      const q = query(collection(db, "appointments"), where("patientUid", "==", user.uid), where("status", "==", status));
+      const snapshot = await getDocs(q);
+      const container = document.getElementById(containerId);
+      container.innerHTML = "";
+
+      if (snapshot.empty) {
+        container.innerHTML = `<div class="noContainer"><p>No ${status} appointments.</p></div>`;
+        return;
+      }
+
+      for (const docSnap of snapshot.docs) {
+        const data = docSnap.data();
+        const appointmentId = docSnap.id;
+
+        // Parse date and time
+        const [year, month, day] = data.date.split("-").map(Number);
+        const [hour, minute] = data.time.split(":").map(Number);
+        const appointmentDateTime = new Date(year, month - 1, day, hour, minute);
+        const now = new Date();
+
+        if (status === "upcoming" && appointmentDateTime < now) {
+          await updateDoc(doc(db, "appointments", appointmentId), { status: "past" });
+          console.log(`Moved ${appointmentId} to past`);
+          if (pastLoaded) loadAppointments("past", "pastAppointments");
+          continue;
+        }
+
+        const doctorSnap = await getDoc(doc(db, "doctors", data.doctorId));
+        const doctor = doctorSnap.exists() ? doctorSnap.data() : { name: "Unknown", role: "", photoURL: "" };
+
+        const card = document.createElement("div");
+        card.className = "container";
+        card.innerHTML = `
+          <div class="dDetails">
+            <div class="dprofile"><img src="${doctor.photoURL || 'pr.jpg'}" alt="profile"></div>
+            <div>
+              <p>${doctor.name}<br>${doctor.role}</p>
+            </div>
+          </div>
+          <div class="date"><p>${data.date}</p></div>
+          <div class="time">${data.time}</div>
+        `;
+        card.onclick = () => showAppointmentModal(appointmentId);
+        container.appendChild(card);
+      }
+    }
+
+    async function showAppointmentModal(appointmentId) {
+      const appSnap = await getDoc(doc(db, "appointments", appointmentId));
+      if (!appSnap.exists()) {
+        detailsContainer.innerHTML = "<p>Appointment not found</p>";
+        appointmentModal.style.display = "block";
+        return;
+      }
+
+      const data = appSnap.data();
+      const doctorSnap = await getDoc(doc(db, "doctors", data.doctorId));
+      const doctor = doctorSnap.exists() ? doctorSnap.data() : { name: "N/A", role: "N/A", phone: "N/A" };
+
+      let patient = { displayName: "N/A", age: "N/A", gender: "N/A", email: "N/A", phone: "N/A" };
+      const patientSnap = await getDoc(doc(db, "patient-details", data.patientUid));
+      if (patientSnap.exists()) patient = patientSnap.data();
+
+      detailsContainer.innerHTML = `
+        <div class="container2">
+          <h3>Patient</h3>
+          <p>Name: ${data.patientName || "N/A"}</p>
+          <p>Age: ${data.patientAge || "N/A"}</p>
+          <p>Gender: ${patient.gender || "N/A"}</p>
+          <p>Email: ${patient.email || "N/A"}</p>
+          <p>Phone: ${patient.phone || "N/A"}</p>
+        </div>
+        <hr>
+        <div class="container2">
+          <h3>Doctor</h3>
+          <p>Name: ${doctor.name}</p>
+          <p>Role: ${doctor.role}</p>
+          <p>Phone: ${doctor.phone || "N/A"}</p>
+        </div>
+        <hr>
+        <div class="container2">
+          <h3>Appointment</h3>
+          <p>Date: ${data.date}</p>
+          <p>Time: ${data.time}</p>
+          <p>Reason: ${data.reason || "N/A"}</p>
+        </div>
+        ${data.status === "upcoming" ? `
+          <div class="section-line"></div>
+          <button id="cancelApp">Cancel</button>
+          <button id="rescheduleApp">Reschedule</button>
+        ` : ''}
+      `;
+
+      appointmentModal.style.display = "block";
+    }
+
+    document.getElementById("showUpcoming").onclick = () => {
+      document.getElementById("upcomingSection").style.display = "block";
+      document.getElementById("pastSection").style.display = "none";
+      document.getElementById("showUpcoming").classList.add("active");
+      document.getElementById("showPast").classList.remove("active");
+      if (!upcomingLoaded) {
+        loadAppointments("upcoming", "upcomingAppointments");
+        upcomingLoaded = true;
+      }
+    };
+
+    document.getElementById("showPast").onclick = () => {
+      document.getElementById("upcomingSection").style.display = "none";
+      document.getElementById("pastSection").style.display = "block";
+      document.getElementById("showPast").classList.add("active");
+      document.getElementById("showUpcoming").classList.remove("active");
+      if (!pastLoaded) {
+        loadAppointments("past", "pastAppointments");
+        pastLoaded = true;
+      }
+    };
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        document.getElementById("showUpcoming").click();
+      } else {
+        alert("Please log in to view appointments.");
+      }
+    });
+
+    const profileBtn = document.getElementById("profile");
+    const profileModal = document.getElementById("profileModal");
+    const pcloseModal = document.getElementById("pcloseModal");
+    const profileInfo = document.getElementById("profileInfo");
+
+    profileBtn.onclick = async () => {
+      const user = auth.currentUser;
+      if (!user) {
+        profileInfo.innerHTML = `<p>You are not logged in.</p><button onclick="window.location.href='register.html'">Register</button>`;
+        profileModal.style.display = "block";
+        return;
+      }
+
+      let displayName = user.displayName || "";
+      let photoURL = user.photoURL || "pr.jpg";
+      const docSnap = await getDoc(doc(db, "patient-details", user.uid));
+      if (docSnap.exists()) {
+        const data = docSnap.data();
+        displayName = data.displayName || displayName || "No name set";
+      } else {
+        displayName = displayName || "No name set";
+      }
+
+      profileInfo.innerHTML = `
+        <img src="${photoURL}" alt="Patient photo" style="max-width:100px; border-radius:50%;">
+        <h3>${displayName}</h3>
+        <p>${user.email}</p>
+        <button id="editProfileBtn">Edit Profile</button>
+        <button id="logoutBtn">Logout</button>
+      `;
+
+      document.getElementById("editProfileBtn").onclick = () => alert("Redirect to edit profile");
+      document.getElementById("logoutBtn").onclick = () => {
+        signOut(auth).then(() => {
+          alert("Logged out successfully");
+          location.reload();
+        }).catch(err => alert(`Error: ${err.message}`));
+      };
+
+      profileModal.style.display = "block";
+    };
+
+    pcloseModal.onclick = () => profileModal.style.display = "none";
+
+    window.onclick = (e) => {
+      if (e.target === appointmentModal) appointmentModal.style.display = "none";
+      if (e.target === profileModal) profileModal.style.display = "none";
+    };
+  </script>
+</body>
+
+</html>

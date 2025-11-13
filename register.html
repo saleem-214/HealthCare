@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Register / Login</title>
+    <style>
+        body {
+            font-family: Verdana, sans-serif;
+            background: #e1ecf4;
+            padding: 20px;
+        }
+
+        main {
+            max-width: 400px;
+            margin: auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+        }
+
+        input{
+            width: 90%;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+        
+        select {
+            width: 95%;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            padding: 10px;
+            width: 95% ;
+            border: none;
+            border-radius: 6px;
+            background: #1976d2;
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+
+        button:hover {
+            background: #145a96;
+        }
+
+        h2 {
+            color: #1976d2;
+        }
+
+        #registerStatus,
+        #loginStatus {
+            text-align: center;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        a {
+            color: #1976d2;
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 5px;
+        }
+        a:hover{
+            color: #fff;
+            background:linear-gradient(#1976d2,#5791cb);
+            transition: 0.5s ease;
+        }
+        .container{
+            display: flex;
+            align-items: center;
+            width: 93%;
+            margin: 10px 0px;
+            background: rgb(245, 216, 177);
+            padding:5px;
+            border-radius: 5px;
+        
+        }
+        .container input{
+           width: 5%;
+           margin-left: 40px;
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <div id="registerSection">
+            <h2>Patient Registration</h2>
+            <form id="registerForm">
+                <input type="text" id="displayName" placeholder="Full Name" required>
+                <input type="email" id="email" placeholder="Email" required>
+                <input type="password" id="password" placeholder="Password" required>
+                <input type="number" id="age" placeholder="Age" required>
+                 
+                <label>Gender:</label><br>
+                <div class="container">
+                
+                <input type="radio" name="gender" value="Male" required> Male
+                <input type="radio" name="gender" value="Female"> Female
+                <input type="radio" name="gender" value="Other"> Other <br>
+                </div>
+
+
+
+                <label>Date of Birth:</label>
+                <input type="date" id="dob" required>
+
+                <label>Phone Number:</label>
+                <select id="countryCode">
+                    <option value="+91">+91 India</option>
+                    <option value="+1">+1 USA</option>
+                    <option value="+44">+44 UK</option>
+                </select>
+                <input type="tel" id="phone" placeholder="Phone Number" required>
+
+                <button type="submit">Register</button>
+            </form>
+            <p id="registerStatus"></p>
+            <p style="text-align: center;">Already have an account? <a id="showLogin">Login</a></p>
+        </div>
+
+        <div id="loginSection" style="display: none;">
+            <h2>Login</h2>
+            <input type="email" id="loginEmail" placeholder="Email" required>
+            <input type="password" id="loginPassword" placeholder="Password" required>
+            <button id="loginButton">Login</button>
+            <p id="loginStatus"></p>
+            <p style="text-align: center;">Don't have an account? <a id="showRegister">Register</a></p>
+        </div>
+    </main>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
+        import {
+            getAuth,
+            createUserWithEmailAndPassword,
+            signInWithEmailAndPassword
+        } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-auth.js";
+        import {
+            getFirestore,
+            doc,
+            setDoc
+        } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCemLhDUq0aiijZa0zmM3cIlMrTcqwDXHE",
+            authDomain: "healthcare-web-57197.firebaseapp.com",
+            projectId: "healthcare-web-57197",
+            storageBucket: "healthcare-web-57197.appspot.com",
+            messagingSenderId: "26103932920",
+            appId: "1:26103932920:web:781b66dba00040bdcf180d",
+            measurementId: "G-GTWJGEQ1JP"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Register
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            document.getElementById('registerStatus').innerText = '⏳ Registering...';
+            try {
+                const displayName = document.getElementById('displayName').value;
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('password').value;
+                const age = document.getElementById('age').value;
+                const dob = document.getElementById('dob').value;
+                const phone = document.getElementById('phone').value;
+                const countryCode = document.getElementById('countryCode').value;
+                const gender = document.querySelector('input[name="gender"]:checked').value;
+
+                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                const user = userCredential.user;
+
+                await setDoc(doc(db, "patient-details", user.uid), {
+                    uid: user.uid,
+                    displayName,
+                    email,
+                    age,
+                    dob,
+                    gender,
+                    phone: `${countryCode} ${phone}`
+                });
+
+                document.getElementById('registerStatus').innerText = '✅ Registration complete!';
+                setTimeout(() => {
+                window.location.href = "index.html";  // Adjust filename if different
+            }, 1500);
+            } catch (err) {
+                console.error(err);
+                document.getElementById('registerStatus').innerText = `❌ ${err.message}`;
+            }
+        });
+
+        // Login
+        document.getElementById('loginButton').addEventListener('click', async () => {
+            document.getElementById('loginStatus').innerText = '⏳ Logging in...';
+            try {
+                const email = document.getElementById('loginEmail').value;
+                const password = document.getElementById('loginPassword').value;
+                const userCredential = await signInWithEmailAndPassword(auth, email, password);
+                document.getElementById('loginStatus').innerText = '✅ Logged in!';
+                console.log("Logged in:", userCredential.user);
+                setTimeout(() => {
+                window.location.href = "index.html";  // Adjust filename if different
+            }, 1500);
+            } catch (err) {
+                console.error(err);
+                document.getElementById('loginStatus').innerText = `❌ ${err.message}`;
+            }
+        });
+
+        // Toggle sections
+        document.getElementById('showLogin').addEventListener('click', () => {
+            document.getElementById('registerSection').style.display = 'none';
+            document.getElementById('loginSection').style.display = 'block';
+        });
+
+        document.getElementById('showRegister').addEventListener('click', () => {
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('registerSection').style.display = 'block';
+        });
+    </script>
+</body>
+
+</html>

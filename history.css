@@ -1,0 +1,330 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    margin:10px  40px;
+    padding: 20px;
+    background: white;
+    font-size: medium;
+    font-family: Verdana, Tahoma, sans-serif;
+}
+
+header {
+    /*background: rgb(245, 245, 235);*/
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-radius: 12px;
+    padding: 15px 30px;
+    flex-wrap: wrap;
+    gap: 15px;
+    box-shadow: 0px 2px 5px rgb(74, 98, 98);
+    background: white;
+    position: relative;
+
+
+}
+
+.profile img {
+    height: 50px;
+    width: 50px;
+    border-radius: 50%;
+    object-fit: cover;
+    background-color: rgb(34, 34, 201);
+}
+
+header h1 {
+    margin: 10px 20px;
+    color: rgb(4, 130, 55);
+    flex: 1;
+    color: rgb(192, 140, 62);
+}
+
+header ul {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+header ul li {
+    list-style: none;
+}
+
+header ul li a {
+    text-decoration: none;
+    color: black;
+    color: rgb(192, 140, 62);
+}
+
+main {
+    background: rgb(245, 247, 247);
+    margin-top: 40px;
+    padding: 50px;
+    border-radius: 10px;
+    box-shadow: 0px 2px 5px rgb(74, 98, 98);
+}
+
+main h2 {
+    margin-bottom: 20px;
+}
+
+.upcoming {
+    height: auto;
+    /* Enough to show 2 cards at ~100px each */
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-right: 10px;
+    /* Prevent scrollbar from overlapping content */
+    background: rgb(226, 225, 225);
+    border-radius: 12px;
+}
+
+/* Optional: style the scrollbar (for webkit-based browsers) */
+
+
+.past {
+    height: auto;
+    /* Enough to show 2 cards at ~100px each */
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding-right: 10px;
+    /* Prevent scrollbar from overlapping content */
+    background: rgb(226, 225, 225);
+    border-radius: 12px;
+}
+
+/* Optional: style the scrollbar (for webkit-based browsers) */
+
+
+.container {
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    height: 100px;
+    flex-wrap: wrap;
+    margin: 10px 60px;
+    box-shadow: 0px 2px 5px rgb(63, 67, 67);
+}
+
+.dDetails {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    gap: 10px;
+}
+
+.dprofile img {
+    border-radius: 12px;
+    height: 60px;
+    width: 60px;
+    object-fit: cover;
+}
+
+
+
+
+.toggle-buttons {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px;
+    gap: 15px;
+}
+
+.toggle-buttons button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    background-color: rgb(180, 180, 180);
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.toggle-buttons button.active {
+    background-color: rgb(34, 102, 221);
+    color: white;
+}
+
+.noContainer {
+    text-align: center;
+    color: #888;
+    /* light grey or any color you prefer */
+    font-size: 1.2em;
+    margin: 20px 0;
+    font-style: italic;
+    color: rgb(209, 197, 246);
+    /* red if you want stronger attention */
+    font-weight: bold;
+
+}
+
+
+
+
+#appointmentModal {
+    position: fixed;
+    z-index: 3000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(80, 79, 79, 0.002);
+    display: none;
+    overflow: auto;
+}
+
+/* Modal content box */
+.modal-content {
+    background-color: rgb(203, 219, 225);
+    margin: 10% auto;
+    /* Center it */
+    padding: 20px;
+    border: transparent;
+    border-radius: 8px;
+    width: 90%;
+    max-width: 500px;
+    box-shadow: 0 5px 15px rgba(59, 58, 58, 0.97);
+    position: relative;
+}
+
+/* Close button */
+.close {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.close:hover,
+.close:focus {
+    color: #000;
+    text-decoration: none;
+}
+
+#appointmentDetails {
+    margin: auto 50px;
+    border: 2px solid transparent;
+    border-radius: 12px;
+    /*background: rgb(248, 238, 225);*/
+    padding: 5px;
+}
+
+.container2 {
+    border: 2px solid transparent;
+    border-radius: 12px;
+    background: rgb(248, 244, 240);
+    margin: 20px 0;
+    box-shadow: 0 4px 8px 2px rgb(72, 72, 72);
+
+}
+
+/* Section headings inside modal */
+#appointmentDetails h3 {
+    /*margin-top: 15px;*/
+    font-size: 20px;
+    border-bottom: 1px solid #ddd;
+    padding-bottom: 5px;
+    background: #3d3d54;
+    border: 2px solid transparent;
+    border-radius: 12px 12px 0 0;
+    padding: 4px;
+    text-align: center;
+    color: #f7f5df;
+}
+
+#appointmentDetails h2 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #175393;
+}
+
+/* General text inside modal */
+#appointmentDetails p {
+    margin: 4px 0;
+    font-size: 16px;
+    padding: 4px;
+}
+
+/* Divider line (if you prefer to use <div class="section-line"> instead of <hr>) */
+.section-line {
+    border-bottom: 1px solid #ddd;
+    margin: 10px 0;
+}
+
+/* Action buttons inside modal */
+#appointmentDetails button {
+    background-color: #007bff;
+    border: none;
+    color: white;
+    padding: 8px 16px;
+    margin: 5px 5px 0 0;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+#appointmentDetails button:hover {
+    background-color: #0056b3;
+}
+
+
+
+@media screen and (max-width: 768px) {
+    header {
+        flex-direction: row;
+        align-items: flex-start;
+        padding: 20px;
+        gap: 10px;
+        align-items: center;
+    }
+
+    header h1 {
+        margin: 10px 0;
+    }
+
+    header ul {
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+
+    .dDetails {
+        flex-direction: row;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .dprofile img {
+        height: 50px;
+        width: 50px;
+    }
+
+    .container-link {
+        width: 80%;
+    }
+
+    .doctorlist {
+        flex-direction: row;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .doctorsContainer {
+        width: 200px;
+        max-width: 400px;
+    }
+
+    .doctorPicture img {
+        width: 100%;
+        height: auto;
+    }
+}

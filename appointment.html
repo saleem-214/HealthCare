@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Appointment</title>
+  <link rel="stylesheet" href="appointment.css" />
+  <link rel="stylesheet" href="profile-modal.css">
+  <style>
+    .container {
+      cursor: pointer;
+    }
+
+    /*.modal {
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      background-color: rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-content {
+      background-color: #fff;
+      margin: 10% auto;
+      padding: 20px;
+      border: 1px solid #888;
+      width: 90%;
+      max-width: 600px;
+      border-radius: 8px;
+    }*/
+
+    .close {
+      float: right;
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .section-line {
+      border-bottom: 1px solid #ccc;
+      margin: 10px 0;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="profile" id="profile">
+      <img src="pr.jpg" alt="profile" />
+    </div>
+    <h1>Appointments</h1>
+    <nav>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="appointment-view">
+      <div id="upcomingSection" class="appointment-section">
+        <h2>Upcoming Appointments</h2>
+        <section class="upcoming" id="upcomingAppointments">
+          <!-- Populated dynamically -->
+        </section>
+      </div>
+    </section>
+
+    
+    <div class="doctor-search">
+      <input type="text" id="doctorSearchInput" placeholder="Search doctors by name or role..." />
+    </div>
+    <h2>Doctors for you</h2>
+
+    <section class="doctorlist" id="doctorlist">
+      <!-- Doctors will load dynamically -->
+    </section>
+  </main>
+
+
+  <div id="profileModal" class="pmodal">
+    <div class="pmodal-content">
+      <span class="pclose" id="pcloseModal">&times;</span>
+      <div id="profileInfo">
+        <!-- Filled by JS depending on auth state -->
+      </div>
+    </div>
+  </div>
+
+  <div class="box">
+    <!-- Modal -->
+    <div id="appointmentModal" class="modal" style="display:none;">
+      <div class="modal-content">
+        <span id="closeAppointmentModal" class="close">&times;</span>
+        <div id="appointmentDetails">
+          <p>Loading...</p>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- Reschedule Modal -->
+    <div id="rescheduleModal"
+      style="display:none; position:fixed; z-index:4000; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.4);">
+      <div
+        style="background:#fff; padding:20px; border-radius:10px; margin:10% auto; width:90%; max-width:400px; box-shadow:0 4px 10px rgba(0,0,0,0.3);">
+        <span id="closeRescheduleModal" style="float:right; font-size:28px; cursor:pointer;">&times;</span>
+        <h3>Reschedule Appointment</h3>
+        <form id="rescheduleForm">
+          <label for="newDate">New Date:</label>
+          <input type="date" id="newDate" required style="display:block; margin-bottom:10px;">
+          <label for="newTime">New Time:</label>
+          <input type="time" id="newTime" required style="display:block; margin-bottom:20px;">
+          <button type="submit">Save Changes</button>
+          <button type="button" id="cancelReschedule" style="margin-left:10px;">Cancel</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
+    import {
+      getFirestore, collection, getDocs, query, where, getDoc, doc, updateDoc
+    } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore.js";
+    import {
+      getAuth, onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-auth.js";
+
+
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCemLhDUq0aiijZa0zmM3cIlMrTcqwDXHE",
+      authDomain: "healthcare-web-57197.firebaseapp.com",
+      projectId: "healthcare-web-57197",
+      storageBucket: "healthcare-web-57197.appspot.com",
+      messagingSenderId: "26103932920",
+      appId: "1:26103932920:web:781b66dba00040bdcf180d",
+      measurementId: "G-GTWJGEQ1JP"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+
+    //import { setupProfileModal } from "./profile-modal.js";
+    //setupProfileModal(auth, db);
+
+
+    const doctorListEl = document.getElementById("doctorlist");
+    const upcomingSection = document.getElementById("upcomingAppointments");
+    const modal = document.getElementById("appointmentModal");
+    const closeModal = document.getElementById("closeAppointmentModal");
+    const detailsContainer = document.getElementById("appointmentDetails");
+
+
+
+    //reschedule
+    const rescheduleModal = document.getElementById("rescheduleModal");
+    const rescheduleForm = document.getElementById("rescheduleForm");
+    let rescheduleAppointmentId = null;
+
+
+    closeModal.onclick = () => modal.style.display = "none";
+    window.onclick = (e) => { if (e.target === modal) modal.style.display = "none"; };
+
+    async function loadDoctors() {
+      const querySnapshot = await getDocs(collection(db, "doctors"));
+      doctorListEl.innerHTML = "";
+      querySnapshot.forEach((docSnap) => {
+        const doctor = docSnap.data();
+        const docId = docSnap.id;
+        const card = document.createElement("a");
+        card.href = `bookAppointment.html?doctorId=${docId}`;
+        card.innerHTML = `
+          <div class="doctorsContainer">
+            <div class="doctorPicture">
+              <img src="${doctor.photoURL || 'doctor3.png'}" alt="doctorphoto" />
+            </div>
+            <div class="doctorDeteails">
+              <h3>${doctor.name}</h3>
+              <p>${doctor.role}</p>
+              <div class="rating">
+                ${"⭐".repeat(doctor.rating || 0)}${"<span style='color:#ccc;'>⭐</span>".repeat(5 - (doctor.rating || 0))}
+              </div>
+              <p style="text-align: center; color:rgb(192, 140, 62)">Select</p>
+            </div>
+          </div>
+        `;
+        doctorListEl.appendChild(card);
+      });
+    }
+
+    async function loadUpcomingAppointments(user) {
+      const q = query(collection(db, "appointments"),
+        where("patientUid", "==", user.uid),
+        where("status", "==", "upcoming"));
+      const querySnapshot = await getDocs(q);
+      upcomingSection.innerHTML = "";
+      if (querySnapshot.empty) {
+        upcomingSection.innerHTML = `<p>No upcoming appointments.</p>`;
+        return;
+      }
+      querySnapshot.forEach(async (docSnap) => {
+        const data = docSnap.data();
+        const id = docSnap.id;
+        const doctorSnap = await getDoc(doc(db, "doctors", data.doctorId));
+        const doctor = doctorSnap.exists() ? doctorSnap.data() : { name: "Unknown", role: "", photoURL: "pr.jpg" };
+        const div = document.createElement("div");
+        div.className = "container";
+        div.setAttribute("data-id", id);
+        div.innerHTML = `
+          <div class="dDetails">
+            <div class="dprofile"><img src="${doctor.photoURL || 'pr.jpg'}" alt="profile"></div>
+            <div>
+              <p>${doctor.name}<br>${doctor.role}</p>
+            </div>
+          </div>
+          <div class="date"><p>${data.date}</p></div>
+          <div class="time">${data.time}</div>`;
+        div.onclick = () => showAppointmentModal(id);
+        upcomingSection.appendChild(div);
+      });
+    }
+
+    async function showAppointmentModal(appointmentId) {
+      console.log("Opening modal for:", appointmentId);
+      const appSnap = await getDoc(doc(db, "appointments", appointmentId));
+      if (!appSnap.exists()) {
+        detailsContainer.innerHTML = "<p>Appointment not found</p>";
+        modal.style.display = "block";
+        return;
+      }
+
+      const data = appSnap.data();
+
+      // Fetch doctor
+      const doctorSnap = await getDoc(doc(db, "doctors", data.doctorId));
+      const doctor = doctorSnap.exists() ? doctorSnap.data() : { name: "N/A", role: "N/A", phone: "N/A" };
+
+      // Fetch patient (or use user info directly if no patient collection)
+      let patient = { name: "N/A", age: "N/A", gender: "N/A", email: "N/A", phone: "N/A" };
+      try {
+        const patientSnap = await getDoc(doc(db, "patient-details", data.patientUid));
+        if (patientSnap.exists()) patient = patientSnap.data();
+      } catch {
+        console.log("No patients collection or patient not found.");
+      }
+
+      detailsContainer.innerHTML = `
+      <h2>Appointment Details</h2>
+   <div class="container2">
+    <h3>Patient</h3>
+    <p>Name: ${data.patientName}</p>
+    <p>Age: ${data.patientAge}</p>
+    <p>Gender: ${patient.gender}</p>
+    <p>Email: ${patient.email}</p>
+    <p>Phone: ${patient.phone}</p>
+   </div>
+    <hr>
+
+    <div class="container2">
+    <h3>Doctor</h3>
+    <p>Name: ${doctor.name}</p>
+    <p>Role: ${doctor.role}</p>
+    <p>Phone: ${doctor.phone || "N/A"}</p>
+    </div>
+    <hr>
+
+    <div class="container2">
+    <h3>Appointment</h3>
+    <p>Date: ${data.date}</p>
+    <p>Time: ${data.time}</p>
+    <p>Reason: ${data.reason}</p>
+    </div>
+
+    ${data.status === "upcoming" ? `
+      <hr>
+      <button id="cancelAppBtn">Cancel</button>
+      <button id="rescheduleAppBtn">Reschedule</button>
+    ` : ""}
+  `;
+
+      if (data.status === "upcoming") {
+        document.getElementById("cancelAppBtn").onclick = async () => {
+          await updateDoc(doc(db, "appointments", appointmentId), { status: "cancelled" });
+          alert("Appointment cancelled.");
+          modal.style.display = "none";
+          location.reload();
+        };
+
+        document.getElementById("rescheduleAppBtn").onclick = () => {
+          //alert("Redirect to reschedule form here.");
+          rescheduleAppointmentId = appointmentId;
+          rescheduleModal.style.display = "block";
+        };
+      }
+
+      modal.style.display = "block";
+    }
+
+    document.getElementById("doctorSearchInput").addEventListener("input", function () {
+      const queryVal = this.value.toLowerCase();
+      const doctorCards = document.querySelectorAll(".doctorsContainer");
+      doctorCards.forEach(card => {
+        const name = card.querySelector("h3").textContent.toLowerCase();
+        const role = card.querySelector("p").textContent.toLowerCase();
+        card.closest("a").style.display = name.includes(queryVal) || role.includes(queryVal) ? "block" : "none";
+      });
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        loadUpcomingAppointments(user);
+      }
+    });
+
+    loadDoctors();
+
+    const profileBtn = document.getElementById("profile");
+    const profileModal = document.getElementById("profileModal");
+    const pcloseModal = document.getElementById("pcloseModal");
+    const profileInfo = document.getElementById("profileInfo");
+
+    profileBtn.onclick = async () => {
+      const user = auth.currentUser;
+      if (!user) {
+        profileInfo.innerHTML = `<p>You are not logged in.</p><button onclick="window.location.href='register.html'">Register</button>`;
+        profileModal.style.display = "block";
+        return;
+      }
+
+      let displayName = user.displayName || "";
+      let photoURL = user.photoURL || "pr.jpg";
+      const docSnap = await getDoc(doc(db, "patient-details", user.uid));
+      if (docSnap.exists()) {
+        const data = docSnap.data();
+        displayName = data.displayName || displayName || "No name set";
+      } else {
+        displayName = displayName || "No name set";
+      }
+
+      profileInfo.innerHTML = `
+        <img src="${photoURL}" alt="Patient photo" style="max-width:100px; border-radius:50%;">
+        <h3>${displayName}</h3>
+        <p>${user.email}</p>
+        <button id="editProfileBtn">Edit Profile</button>
+        <button id="logoutBtn">Logout</button>
+      `;
+
+      document.getElementById("editProfileBtn").onclick = () => alert("Redirect to edit profile");
+      document.getElementById("logoutBtn").onclick = () => {
+        signOut(auth).then(() => {
+          alert("Logged out successfully");
+          location.reload();
+        }).catch(err => alert(`Error: ${err.message}`));
+      };
+
+      profileModal.style.display = "block";
+    };
+
+    pcloseModal.onclick = () => profileModal.style.display = "none";
+
+    window.onclick = (e) => {
+      if (e.target === appointmentModal) appointmentModal.style.display = "none";
+      if (e.target === profileModal) profileModal.style.display = "none";
+    };
+
+
+    rescheduleForm.onsubmit = async (e) => {
+      e.preventDefault();
+      const newDate = document.getElementById("newDate").value;
+      const newTime = document.getElementById("newTime").value;
+
+      if (!rescheduleAppointmentId) return;
+
+      try {
+        await updateDoc(doc(db, "appointments", rescheduleAppointmentId), {
+          date: newDate,
+          time: newTime
+        });
+        alert("Appointment rescheduled.");
+        rescheduleModal.style.display = "none";
+        appointmentModal.style.display = "none";
+        onAuthStateChanged(auth, (user) => {
+          if (user) {
+            loadUpcomingAppointments(user);
+          }
+        }); // refresh
+      } catch (err) {
+        alert("Error updating appointment: " + err.message);
+      }
+    };
+
+    document.getElementById("closeRescheduleModal").onclick = () => {
+      rescheduleModal.style.display = "none";
+    };
+    document.getElementById("cancelReschedule").onclick = () => {
+      rescheduleModal.style.display = "none";
+    };
+
+
+
+
+
+  </script>
+
+</body>
+
+</html>

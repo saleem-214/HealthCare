@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Medication Reminder</title>
+  <link rel="stylesheet" href="medication.css" />
+  <link rel="stylesheet" href="profile-modal.css" />
+</head>
+
+<body>
+  <header>
+    <div class="profile" id="profile">
+      <img src="pr.jpg" alt="profile" />
+    </div>
+    <h1>Medication Reminder</h1>
+    <nav>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="appointment.html">Appointments</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <section class="medication-reminder">
+      <h2>Set Medication Reminder</h2>
+      <form id="medicationForm">
+        <input type="text" id="medicationName" placeholder="Medication Name" required />
+        <input type="text" id="dosage" placeholder="Dosage (e.g., 1 tablet)" required />
+        <label for="date">select date:</label>
+        <input type="date" id="date"  required />
+        <label for="date">select time:</label>
+        <input type="time" id="time" required />
+        <textarea id="notes" placeholder="Any notes..."></textarea>
+        <button type="submit">Set Reminder</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- Profile Modal -->
+  <div id="profileModal" class="pmodal">
+    <div class="pmodal-content">
+      <span class="pclose" id="pcloseModal">&times;</span>
+      <div id="profileInfo"></div>
+    </div>
+  </div>
+
+  <!-- Success Animation -->
+  <div id="successAnimation" class="success-overlay" style="display: none;">
+    <div class="checkmark-circle">
+      <div class="checkmark"></div>
+    </div>
+    <p>Reminder Set!</p>
+  </div>
+  <audio id="successSound" src="success.wav" preload="auto"></audio>
+
+  <!-- Firebase & FCM Script -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
+    import {
+      getFirestore, collection, addDoc, getDocs,
+      query, where, doc, getDoc, setDoc
+    } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore.js";
+    import {
+      getAuth, onAuthStateChanged, signOut
+    } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-auth.js";
+    import {
+      getMessaging, getToken, onMessage
+    } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-messaging.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCemLhDUq0aiijZa0zmM3cIlMrTcqwDXHE",
+      authDomain: "healthcare-web-57197.firebaseapp.com",
+      projectId: "healthcare-web-57197",
+      storageBucket: "healthcare-web-57197.appspot.com",
+      messagingSenderId: "26103932920",
+      appId: "1:26103932920:web:781b66dba00040bdcf180d"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+    const messaging = getMessaging(app);
+
+    // Register service worker
+    navigator.serviceWorker.register('/firebase-messaging-sw.js')
+      .then((registration) => {
+        console.log('✅ Service Worker registered:', registration);
+      })
+      .catch((err) => {
+        console.error('❌ Service Worker registration failed:', err);
+      });
+
+    // Request notification permission and save token
+    const vapidKey = "BKTFN5IlOzx_yfkxEwu1U_KqKdvRr7fgXbl6Ao9EkZCnOd-nHt2npvKA_cpqIMXv0vGN1GOu0QPw0TA82jAZWFE";
+
+    async function requestPermissionAndGetToken(user) {
+      try {
+        const permission = await Notification.requestPermission();
+        if (permission === 'granted') {
+          const token = await getToken(messaging, { vapidKey });
+          console.log("🔑 FCM Token:", token);
+          if (user) {
+            await setDoc(doc(db, "patient-tokens", user.uid), { token });
+          }
+        } else {
+          console.warn("❌ Notification permission denied.");
+        }
+      } catch (err) {
+        console.error("Token error", err);
+      }
+    }
+
+    // Foreground push notifications
+    onMessage(messaging, (payload) => {
+      console.log("📥 Foreground notification:", payload);
+      alert(`🔔 ${payload.notification.title}\n${payload.notification.body}`);
+    });
+
+    // Form submission
+    document.getElementById("medicationForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const user = auth.currentUser;
+      if (!user) return;
+
+      try {
+        await addDoc(collection(db, "medications"), {
+          patientUid: user.uid,
+          medicationName: document.getElementById("medicationName").value,
+          dosage: document.getElementById("dosage").value,
+          date: document.getElementById("date").value,
+          time: document.getElementById("time").value,
+          notes: document.getElementById("notes").value,
+          taken: false,
+        });
+
+        document.getElementById("medicationForm").reset();
+        document.getElementById("successSound").play().catch(() => {});
+        if ("vibrate" in navigator) navigator.vibrate([100, 50, 100]);
+        const successEl = document.getElementById("successAnimation");
+        successEl.style.display = "flex";
+        successEl.onclick = () => successEl.style.display = "none";
+      } catch (err) {
+        alert("Error setting reminder: " + err.message);
+      }
+    });
+
+    // Reminder check every 1 minute
+    async function checkMedicationReminders() {
+      const user = auth.currentUser;
+      if (!user) return;
+      const now = new Date();
+      const currentDate = now.toISOString().split("T")[0];
+      const currentTime = now.toTimeString().slice(0, 5);
+      const q = query(
+        collection(db, "medications"),
+        where("patientUid", "==", user.uid),
+        where("date", "==", currentDate),
+        where("taken", "==", false)
+      );
+      const snapshot = await getDocs(q);
+      snapshot.forEach((docSnap) => {
+        const data = docSnap.data();
+        if (data.time === currentTime) {
+          alert(`💊 Time to take your medication: ${data.medicationName} (${data.dosage})`);
+        }
+      });
+    }
+
+    // On auth state change
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        requestPermissionAndGetToken(user);
+        setInterval(checkMedicationReminders, 60000);
+        checkMedicationReminders();
+      }
+    });
+
+    // Profile modal
+    const profileBtn = document.getElementById("profile");
+    const profileModal = document.getElementById("profileModal");
+    const profileInfo = document.getElementById("profileInfo");
+    const pcloseModal = document.getElementById("pcloseModal");
+
+    profileBtn.onclick = async () => {
+      const user = auth.currentUser;
+      if (!user) {
+        profileInfo.innerHTML = `<p>You are not logged in.</p><button onclick="window.location.href='register.html'">Register</button>`;
+        profileModal.style.display = "block";
+        return;
+      }
+
+      let displayName = user.displayName || "No name";
+      let photoURL = user.photoURL || "pr.jpg";
+
+      const docSnap = await getDoc(doc(db, "patient-details", user.uid));
+      if (docSnap.exists()) {
+        const data = docSnap.data();
+        displayName = data.displayName || displayName;
+      }
+
+      profileInfo.innerHTML = `
+        <img src="${photoURL}" alt="Profile" style="width:80px;height:80px;border-radius:50%;">
+        <h3>${displayName}</h3>
+        <p>${user.email}</p>
+        <button id="logoutBtn">Logout</button>
+      `;
+
+      document.getElementById("logoutBtn").onclick = () => {
+        signOut(auth).then(() => {
+          alert("Logged out.");
+          location.reload();
+        });
+      };
+
+      profileModal.style.display = "block";
+    };
+
+    pcloseModal.onclick = () => profileModal.style.display = "none";
+    window.onclick = (e) => {
+      if (e.target === profileModal) profileModal.style.display = "none";
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Confirm Appointment</title>
+  <link rel="stylesheet" href="bookAppointment.css" />
+</head>
+
+<body>
+  <header>
+    <div class="profile" id="profile">
+      <img src="pr.jpg" alt="profile" />
+    </div>
+    <nav>
+      <ul>
+        <li><a href="appointment.html">appointments</a></li>
+        <li><a href="medication.html">remaiders</a></li>
+      </ul>
+    </nav>
+    <nav>
+      <ul>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="contact.html">Contact</a></li>
+      </ul>
+    </nav>
+  </header>
+  <div id="profileModal" class="modal">
+    <div class="modal-content">
+      <span class="close" id="closeModal">&times;</span>
+      <div id="profileInfo">
+        <!-- Filled by JS depending on auth state -->
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <h2>Confirm your Appointment details</h2>
+    <div class="box">
+      <section class="selectedDoctor">
+        <div class="doctorsContainer" id="doctorContainer">
+          <h3 style="color: navy;">Selected Doctor</h3>
+          <div class="flexBox">
+            <div class="doctorPicture">
+              <img src="pr.jpg" alt="doctorphoto" id="doctorPhoto" />
+            </div>
+            <div class="doctorDetails">
+              <h3 id="doctorName">Loading...</h3>
+              <p id="doctorRole"></p>
+              <div class="rating" id="doctorRating"></div>
+              <h3>About:</h3>
+              <p id="doctorAbout"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="bookAppointment">
+        <form id="appointmentForm" class="form">
+          <div class="container">
+            <input type="text" id="pname" placeholder="Enter patient name" required>
+          </div>
+          <div class="container">
+            <input type="text" id="pAge" placeholder="Enter patient age" required>
+          </div>
+          <div class="container">
+            <input type="text" id="reason" placeholder="Write your reason" required>
+          </div>
+          <div class="container">
+            <input type="date" id="appointmentDate" required>
+          </div>
+          <div class="container">
+            <input type="time" id="appointmentTime" required placeholder="appointment time">
+          </div>
+          <div class="buttonBox">
+            <button type="submit">Confirm</button>
+          </div>
+        </form>
+        <p id="statusMsg"></p>
+      </section>
+    </div>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
+    import { getFirestore, doc, getDoc, collection, addDoc } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore.js";
+    import { getAuth } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCemLhDUq0aiijZa0zmM3cIlMrTcqwDXHE",
+      authDomain: "healthcare-web-57197.firebaseapp.com",
+      projectId: "healthcare-web-57197",
+      storageBucket: "healthcare-web-57197.firebasestorage.app",
+      messagingSenderId: "26103932920",
+      appId: "1:26103932920:web:781b66dba00040bdcf180d",
+      measurementId: "G-GTWJGEQ1JP"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const doctorId = urlParams.get("doctorId");
+
+    async function loadDoctorDetails() {
+      if (!doctorId) {
+        alert("No doctor selected.");
+        return;
+      }
+      const docRef = doc(db, "doctors", doctorId);
+      const docSnap = await getDoc(docRef);
+      if (docSnap.exists()) {
+        const doctor = docSnap.data();
+        document.getElementById("doctorPhoto").src = doctor.photoURL || 'doctor3.png';
+        document.getElementById("doctorName").innerText = doctor.name;
+        document.getElementById("doctorRole").innerText = doctor.role;
+        document.getElementById("doctorAbout").innerText = doctor.about;
+        document.getElementById("doctorRating").innerHTML =
+          `${"⭐".repeat(doctor.rating || 0)}${"<span style='color:#ccc;'>⭐</span>".repeat(5 - (doctor.rating || 0))}`;
+      } else {
+        alert("Doctor not found.");
+      }
+    }
+
+    loadDoctorDetails();
+
+    document.getElementById("appointmentForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const pname = document.getElementById("pname").value;
+      const pAge = document.getElementById("pAge").value;
+      const reason = document.getElementById("reason").value;
+      const date = document.getElementById("appointmentDate").value;
+      const time = document.getElementById("appointmentTime").value;
+
+      const user = auth.currentUser;
+      if (!user) {
+        document.getElementById("statusMsg").innerText = "❌ Please log in to book an appointment.";
+        return;
+      }
+
+      try {
+        await addDoc(collection(db, "appointments"), {
+          patientUid: user.uid,
+          patientName: pname,
+          patientAge: pAge,
+          reason: reason,
+          date: date,
+          time: time,
+          doctorId: doctorId,
+          status: "upcoming"
+        });
+        document.getElementById("statusMsg").innerText = "✅ Appointment confirmed!";
+      } catch (err) {
+        document.getElementById("statusMsg").innerText = `❌ ${err.message}`;
+      }
+    });
+
+    const profileBtn = document.getElementById("profile");
+    const modal = document.getElementById("profileModal");
+    const closeModal = document.getElementById("closeModal");
+    const profileInfo = document.getElementById("profileInfo");
+
+    profileBtn.onclick = async function () {
+      const user = auth.currentUser;
+
+      if (user) {
+        let displayName = user.displayName || '';
+        let photoURL = user.photoURL || 'pr.jpg';
+
+        // Try to fetch from Firestore
+        try {
+          const docRef = doc(db, "patient-details", user.uid);
+          const docSnap = await getDoc(docRef);
+
+          if (docSnap.exists()) {
+            const data = docSnap.data();
+            displayName = data.displayName || displayName;
+            // If you store photoURL in patient-details, you can also update it here
+            // photoURL = data.photoURL || photoURL;
+          }
+        } catch (err) {
+          console.error("Error fetching Firestore data:", err);
+        }
+
+        profileInfo.innerHTML = `
+                <img src="${photoURL}" alt="Patient photo" style="max-width:100px; border-radius:50%;">
+                <h3>${displayName || 'No name set'}</h3>
+                <p>${user.email}</p>
+                <button onclick="editProfile()">Edit Profile</button>
+                <button onclick="logout()">Logout</button>
+            `;
+      } else {
+        profileInfo.innerHTML = `
+                <p>You are not logged in.</p>
+                <button onclick="window.location.href='register.html'">Register</button>
+            `;
+      }
+
+      modal.style.display = "block";
+    };
+
+    closeModal.onclick = function () {
+      modal.style.display = "none";
+    };
+
+    window.onclick = function (event) {
+      if (event.target == modal) {
+        modal.style.display = "none";
+      }
+    };
+
+    window.editProfile = function () {
+      alert("Redirect to edit profile page");
+      // window.location.href = "editProfile.html";
+    };
+
+    window.logout = function () {
+      signOut(auth).then(() => {
+        modal.style.display = "none";
+        alert("Logged out successfully");
+      }).catch((error) => {
+        alert(`Error: ${error.message}`);
+      });
+    };
+  </script>
+</body>
+
+</html>

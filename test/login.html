@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Register / Login</title>
+    <style>
+        body {
+            font-family: Verdana, sans-serif;
+            background: #e1ecf4;
+            padding: 20px;
+        }
+
+        main {
+            max-width: 400px;
+            margin: auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            padding: 10px;
+            width: 100%;
+            border: none;
+            border-radius: 6px;
+            background: #1976d2;
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+
+        button:hover {
+            background: #145a96;
+        }
+
+        h2 {
+            color: #1976d2;
+        }
+
+        #status {
+            text-align: center;
+            margin-top: 10px;
+            color: green;
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <h2>Register</h2>
+        <input type="email" id="regEmail" placeholder="Email" />
+        <input type="password" id="regPassword" placeholder="Password" />
+        <button onclick="register()">Register</button>
+
+        <h2>Login</h2>
+        <input type="email" id="loginEmail" placeholder="Email" />
+        <input type="password" id="loginPassword" placeholder="Password" />
+        <button onclick="login()">Login</button>
+
+        <button onclick="logout()">Logout</button>
+
+        <p id="status"></p>
+    </main>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged }
+            from "https://www.gstatic.com/firebasejs/9.22.2/firebase-auth.js";
+
+        // Your Firebase config
+        const firebaseConfig = {
+            apiKey: "AIzaSyCemLhDUq0aiijZa0zmM3cIlMrTcqwDXHE",
+            authDomain: "healthcare-web-57197.firebaseapp.com",
+            projectId: "healthcare-web-57197",
+            storageBucket: "healthcare-web-57197.firebasestorage.app",
+            messagingSenderId: "26103932920",
+            appId: "1:26103932920:web:781b66dba00040bdcf180d",
+            measurementId: "G-GTWJGEQ1JP"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+
+        // Register function
+        window.register = function () {
+            const email = document.getElementById('regEmail').value;
+            const password = document.getElementById('regPassword').value;
+
+            createUserWithEmailAndPassword(auth, email, password)
+                .then(userCredential => {
+                    document.getElementById('status').innerText = '✅ Registered!';
+                    console.log(userCredential.user);
+                })
+                .catch(error => {
+                    document.getElementById('status').innerText = `❌ ${error.message}`;
+                });
+        }
+
+        // Login function
+        window.login = function () {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            signInWithEmailAndPassword(auth, email, password)
+                .then(userCredential => {
+                    document.getElementById('status').innerText = '✅ Logged in!';
+                    console.log(userCredential.user);
+                })
+                .catch(error => {
+                    document.getElementById('status').innerText = `❌ ${error.message}`;
+                });
+        }
+
+        // Logout function
+        window.logout = function () {
+            signOut(auth)
+                .then(() => {
+                    document.getElementById('status').innerText = '✅ Logged out!';
+                })
+                .catch(error => {
+                    document.getElementById('status').innerText = `❌ ${error.message}`;
+                });
+        }
+
+        // Track auth state
+        onAuthStateChanged(auth, user => {
+            if (user) {
+                console.log("User signed in:", user.email);
+            } else {
+                console.log("No user signed in");
+            }
+        });
+    </script>
+</body>
+
+</html>

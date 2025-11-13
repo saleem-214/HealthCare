@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="test.css">
+</head>
+
+<body>
+    <header>
+        <div class="profile" id="profile">
+            <img src="pr.jpg" alt="profile">
+        </div>
+        <h1>HealMe</h1>
+        <nav>
+            <ul>
+                <li><a href="about.html">aboutUs</a></li>
+                <li><a href="contact.html">contact</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <!-- Profile popup -->
+    <div id="profileModal" class="modal">
+        <div class="modal-content">
+            <span class="close" id="closeModal">&times;</span>
+            <div id="profileInfo">
+                <!-- Filled by JS depending on auth state -->
+            </div>
+        </div>
+    </div>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged }
+            from "https://www.gstatic.com/firebasejs/9.22.2/firebase-auth.js";
+
+        // Your Firebase config
+        const firebaseConfig = {
+            apiKey: "AIzaSyCemLhDUq0aiijZa0zmM3cIlMrTcqwDXHE",
+            authDomain: "healthcare-web-57197.firebaseapp.com",
+            projectId: "healthcare-web-57197",
+            storageBucket: "healthcare-web-57197.firebasestorage.app",
+            messagingSenderId: "26103932920",
+            appId: "1:26103932920:web:781b66dba00040bdcf180d",
+            measurementId: "G-GTWJGEQ1JP"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+
+        const profileBtn = document.getElementById("profile");
+        const modal = document.getElementById("profileModal");
+        const closeModal = document.getElementById("closeModal");
+        const profileInfo = document.getElementById("profileInfo");
+
+        profileBtn.onclick = function () {
+            const user = auth.currentUser;
+
+            if (user) {
+                profileInfo.innerHTML = `
+            <img src="${user.photoURL || 'pr.jpg'}" alt="Patient photo">
+            <h3>${user.displayName || 'No name set'}</h3>
+            <p>${user.email}</p>
+            <button onclick="editProfile()">Edit Profile</button>
+            <button onclick="logout()">Logout</button>
+        `;
+            } else {
+                profileInfo.innerHTML = `
+            <p>You are not logged in.</p>
+            <button onclick="window.location.href='login.html'">Register</button>
+        `;
+            }
+
+            modal.style.display = "block";
+        };
+
+        closeModal.onclick = function () {
+            modal.style.display = "none";
+        };
+
+        window.onclick = function (event) {
+            if (event.target == modal) {
+                modal.style.display = "none";
+            }
+        };
+
+        function editProfile() {
+            // Redirect or open edit profile logic
+            alert("Redirect to edit profile page");
+            // window.location.href = "editProfile.html";
+        }
+
+        function logout() {
+            auth.signOut().then(() => {
+                modal.style.display = "none";
+                alert("Logged out successfully");
+            }).catch((error) => {
+                alert(`Error: ${error.message}`);
+            });
+        }
+    </script>
+
+
+</body>
+
+</html>

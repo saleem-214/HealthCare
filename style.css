@@ -1,0 +1,574 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    margin:10px  40px;
+    padding: 20px;
+    background: white;
+    font-size: medium;
+    font-family: Verdana, Tahoma, sans-serif;
+    
+}
+
+header {
+    background: rgb(245, 245, 235);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-radius: 12px;
+    padding: 15px 30px;
+}
+
+.profile img {
+    height: 50px;
+    width: 50px;
+    border-radius: 50%;
+    object-fit: cover;
+    background-color: rgb(34, 34, 201);
+}
+
+header h1 {
+    margin: 0 20px;
+    color: rgb(4, 130, 55);
+}
+
+header ul {
+    display: flex;
+    gap: 15px;
+}
+
+header ul li {
+    list-style: none;
+}
+
+header ul li a {
+    text-decoration: none;
+    color: black;
+    padding: 5px;
+    border-radius: 5px;
+}
+
+main {
+    margin-top: 40px;
+   /* display: flex;
+    align-items: center;
+    flex-direction: column;
+    padding: 0 30px;*/
+}
+
+.frame{
+    background-color: rgb(66, 126, 237);
+    border-radius: 12px;
+    margin-bottom: 40px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+}
+.frame .text{
+    padding: 30px;
+}
+.text h2{
+    color: white;
+    font-weight:bolder;
+    font-family: sans-serif;
+    margin-bottom: 5px;
+    font-size: 2.5rem;
+}
+.text p{
+    color: white;
+    font-weight: normal;
+    margin-bottom: 10px;
+}
+.frame .text .appointmentbtn{
+    border-radius: 12px;
+    padding: 10px;
+    border: none;
+}
+.imgbox{
+    padding-right: 40px;
+    padding-top: 20px;
+    height: 250px;
+    border-radius: 12px;
+}
+.imgbox .doctorimge{
+    border-radius: 12px;
+    background-color:rgb(66, 126, 237) ;
+    mix-blend-mode: screen;
+}
+
+
+.activitysec{
+     display: flex;
+    align-items: center;
+}
+
+.activity {
+
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    padding: 30px;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 900px;
+    background-color: rgb(66, 126, 237);
+    margin: auto;
+    
+}
+
+a {
+    text-decoration: none;
+}
+
+.container {
+    height: auto;
+    width: 150px;
+    background: rgb(247, 246, 247);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-around;
+    padding: 20px;
+    box-shadow: 0px 5px 10px rgb(41, 41, 41);
+    
+}
+
+.container img {
+    height: 100px;
+    width: 100%;
+    border-radius: 12px;
+    object-fit: cover;
+}
+
+
+
+a figcaption {
+    color: black;
+}
+
+/* Hover effect on header links */
+header ul li a:hover {
+    color: rgb(242, 234, 218);
+    text-decoration: none;
+    transition: color 0.5s ease;
+    background: linear-gradient(rgb(36, 111, 223), rgb(137, 183, 236));
+}
+
+/* Hover effect on activity cards */
+.container:hover {
+    transform: scale(1.03);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* Image hover: brightness */
+.container img:hover {
+    filter: brightness(1.1);
+    transition: filter 0.3s ease;
+}
+
+/* Link inside figcaption hover effect */
+a :hover {
+    color: darkblue;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+
+.find {
+    margin-top: 40px;
+    text-align: center;
+}
+.find h3{
+    margin-bottom: 5px;
+}
+.find p{
+    line-gap-override: 5px;
+}
+.speciality {
+    display: flex;
+    justify-content: center; /* center horizontally */
+    flex-wrap: wrap; /* allow wrapping on small screens */
+    gap: 20px; /* consistent spacing between specialists */
+    padding: 20px 20px;
+    margin: 10px auto;
+    max-width: 1000px; /* optional: control max width */
+}
+
+.specialist {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 120px; /* fixed width to make spacing consistent */
+}
+
+.specialist figure {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 50%;
+    background: linear-gradient(rgb(214, 203, 225), white);
+    width: 100px;
+    height: 100px;
+    margin: 0;
+    padding: 0;
+}
+
+.specialist figure img {
+    height: 70px;
+    width: 70px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.specialist figcaption {
+    text-align: center;
+    font-size: 0.8rem;
+    font-weight: bold;
+    font-style: italic;
+    font-family: Georgia, 'Times New Roman', Times, serif;
+    margin-top: 10px;
+    word-break: break-word;
+}
+
+
+.profile {
+    cursor: pointer;
+}
+
+.profile :hover {
+    transform: scale(1.03);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 2000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.4);
+}
+
+.modal-content {
+    background: #fff;
+    margin: 10% auto;
+    padding: 20px;
+    border-radius: 12px;
+    width: 90%;
+    max-width: 400px;
+    text-align: center;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+}
+
+.close {
+    color: #aaa;
+    float: right;
+    font-size: 28px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.close:hover {
+    color: black;
+}
+
+.modal-content img {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-bottom: 10px;
+}
+
+.modal-content button {
+    padding: 10px 20px;
+    margin: 10px;
+    border-radius: 8px;
+    border: none;
+    background: rgb(24, 66, 118);
+    color: bisque;
+    font-weight: bold;
+}
+
+.modal-content button:hover {
+    background: rgb(48, 113, 193);
+}
+
+
+.doctorList{
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    padding: 30px;
+}
+.doctorBox{
+    border: solid 1px rgb(199, 193, 193);
+    width: 200px;
+    border-radius: 12px;
+    margin-bottom: 10px;
+    
+}
+.doctorBox p{
+    padding-left: 7px;
+    margin: 7px;
+}
+.doctorImage{
+    height:180px;
+    background: #d0d8f3;
+    border-radius: 12px;
+}
+.doctorImage img{
+      margin: 0px 30px;
+      margin-top: 10px;
+      height: 170px;
+      width:140px ;
+}
+
+
+
+
+
+
+
+
+@media screen and (max-width: 768px) {
+
+
+    body {
+        font-weight: 540;
+        margin: 0px;
+        padding: 10px;
+    }
+
+    header {
+        flex-direction: row;
+        align-items: flex-start;
+        padding: 10px;
+        gap: 10px;
+        align-items: center;
+        font-size: x-small;
+    }
+
+    header h1 {
+        margin: 5px 5px;
+        font-size: large;
+        font-weight:bolder;
+    }
+
+    header ul {
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 10px;
+        font-size: medium;
+        font-weight: light;
+    }
+
+    .activity {
+        
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 40px;
+        background: rgb(249, 249, 231);
+        padding: 15px;
+        border-radius: 12px;
+        width: 100%;
+        max-width: 900px;
+        padding: 20px;
+    }
+
+    .container {
+        width: 100%;
+        height: auto;
+        padding: 15px;
+        background: rgb(211, 234, 244);
+        font-weight: light;
+        align-items: center;
+        justify-content: space-around;
+        height: 100%;
+    
+    }
+
+    .container img {
+        width: 100%;
+        height: auto;
+    }
+
+    main {
+        padding: 0 5px;
+    }
+
+    .profile img {
+        height: 40px;
+        width: 40px;
+    }
+
+    .frame{
+    background-color: rgb(66, 126, 237);
+    border-radius: 12px;
+    margin-bottom: 40px;
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 300px;
+
+
+}
+.frame .text{
+    padding: 20px;
+}
+.text h2{
+    color: white;
+    font-weight:bolder;
+    font-family: sans-serif;
+    margin-bottom: 1px;
+    font-size:x-large;
+}
+.text p{
+    color: white;
+    font-weight: normal;
+    margin-bottom: 10px;
+}
+.frame .text .appointmentbtn{
+    border-radius: 12px;
+    padding: 10px;
+    border: none;
+}
+.imgbox{
+    padding-right: 20px;
+    padding-top: 20px;
+    height: 250px;
+    border-radius: 12px;
+}
+.imgbox .doctorimge{
+    border-radius: 12px;
+    background-color:rgb(66, 126, 237) ;
+    mix-blend-mode: screen;
+}
+.imgbox img{
+    height:255px ;
+}
+
+.activitysec{
+     display: flex;
+    align-items: center;
+}
+
+.activity {
+
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    padding: 10px;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 900px;
+    background-color: rgb(66, 126, 237);
+    margin: auto;
+    
+}
+
+a {
+    text-decoration: none;
+}
+
+.container {
+    height: auto;
+    width: 120px;
+    background: rgb(247, 246, 247);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-around;
+    padding: 20px;
+    box-shadow: 0px 5px 10px rgb(41, 41, 41);
+    
+}
+
+.container img {
+    height: 80px;
+    width: 100%;
+    border-radius: 12px;
+    object-fit: cover;
+}
+.doctorList {
+        display: flex;
+        overflow-x: auto;
+        gap: 10px;
+        padding: 20px;
+        scrollbar-width: thin; /* Firefox */
+    }
+
+    .doctorList::-webkit-scrollbar {
+        height: 6px;
+    }
+
+    .doctorList::-webkit-scrollbar-thumb {
+        background-color: #999;
+        border-radius: 3px;
+    }
+
+}
+
+@media (max-width: 550px) {
+    .activity {
+        grid-template-columns: repeat(2, 1fr);
+        padding: 4px;
+        background-color: white;
+    }
+    .container {
+    height: auto;
+    width: 220px;
+    background: rgb(247, 246, 247);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-around;
+    padding: 20px;
+    box-shadow: 0px 5px 10px rgb(41, 41, 41);
+    
+}
+.container img{
+    width: 120px;
+}
+.doctorList{
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 10px;
+    padding: 30px;
+}
+.doctorBox{
+    border: solid 1px rgb(199, 193, 193);
+    width: 200px;
+    border-radius: 12px;
+    margin-bottom: 10px;
+}
+.doctorBox p{
+    padding-left: 7px;
+    margin: 7px;
+}
+.doctorImage{
+    height:180px;
+    background: #d0d8f3;
+    border-radius: 12px;
+}
+.doctorImage img{
+      margin: 0px 30px;
+      margin-top: 10px;
+      height: 170px;
+      width:140px ;
+}
+}
